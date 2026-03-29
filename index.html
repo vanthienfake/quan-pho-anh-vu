@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Phở Anh Vũ – Quán Phở Bí Ẩn v2.0</title>
+  <meta name="description" content="Phở Anh Vũ v2.0 – Quản lý quán phở, khám phá bí ẩn, sinh tồn qua 10 đêm kinh hoàng."/>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;0,900;1,400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ═══════════════ CANVAS MƯA ═══════════════ -->
+<canvas id="rain-canvas"></canvas>
+
+<!-- ═══════════════ TOAST CONTAINER ═══════════════ -->
+<div id="toast-container"></div>
+
+<!-- ═══════════════ TITLE SCREEN ═══════════════ -->
+<div id="screen-title" class="screen active">
+  <div class="title-bg"></div>
+  <div class="star-field" id="star-field"></div>
+  <div class="title-content">
+    <div class="steam-wrap"><span class="steam s1"></span><span class="steam s2"></span><span class="steam s3"></span></div>
+    <div class="bowl-icon animate-float">🍜</div>
+    <h1 class="title-main">Phở Anh Vũ</h1>
+    <p class="title-sub">Quán Phở Bí Ẩn Đan Phượng · v2.0</p>
+    <p class="title-desc">Nấu phở. Phục vụ khách. Giải mã bí mật đêm tối.</p>
+    <div class="menu-buttons">
+      <button id="btn-new-game" class="btn-primary" onclick="Game.newGame()">🍲 Bắt Đầu Mới</button>
+      <button id="btn-continue" class="btn-secondary" onclick="Game.continueGame()" style="display:none">▶ Tiếp Tục</button>
+      <button class="btn-outline" onclick="showScreen('screen-howto')">📖 Cách Chơi</button>
+      <button class="btn-outline" onclick="showScreen('screen-leaderboard')">🏆 Bảng Xếp Hạng</button>
+    </div>
+    <p class="version-text">© 2025 Phở Anh Vũ Studio</p>
+  </div>
+</div>
+
+<!-- ═══════════════ HOW TO ═══════════════ -->
+<div id="screen-howto" class="screen">
+  <div class="howto-box">
+    <h2>📖 Cách Chơi</h2>
+    <div class="howto-grid">
+      <div class="howto-item"><span class="howto-icon">🌅</span><h3>Ban Ngày</h3><p>Nấu phở, phục vụ khách đúng hạn để kiếm tiền và điểm uy tín.</p></div>
+      <div class="howto-item"><span class="howto-icon">🌙</span><h3>Ban Đêm</h3><p>Hiện tượng kỳ lạ xuất hiện. Lựa chọn của bạn ảnh hưởng đến kết thúc.</p></div>
+      <div class="howto-item"><span class="howto-icon">🏪</span><h3>Cửa Hàng</h3><p>Nâng cấp quán, mở công thức mới, thuê nhân viên bằng tiền kiếm được.</p></div>
+      <div class="howto-item"><span class="howto-icon">🐕</span><h3>Cu Vàng</h3><p>Chăm sóc chú chó. Nếu bị bắt, bạn sẽ mất thưởng đêm quan trọng.</p></div>
+      <div class="howto-item"><span class="howto-icon">📓</span><h3>Nhật Ký</h3><p>Thu thập manh mối mỗi đêm. 3 kết thúc khác nhau chờ đợi bạn!</p></div>
+      <div class="howto-item"><span class="howto-icon">⭐</span><h3>Thành Tích</h3><p>Mở khóa 8 huy hiệu đặc biệt qua các cột mốc trong game.</p></div>
+    </div>
+    <div class="difficulty-select">
+      <p class="panel-label">Chọn Độ Khó:</p>
+      <div class="diff-buttons">
+        <button class="diff-btn" id="diff-zen" onclick="Game.setDifficulty('zen')">🧘 Thư Giãn</button>
+        <button class="diff-btn" id="diff-easy" onclick="Game.setDifficulty('easy')">🌱 Dễ</button>
+        <button class="diff-btn active" id="diff-normal" onclick="Game.setDifficulty('normal')">⚔️ Thường</button>
+        <button class="diff-btn" id="diff-hard" onclick="Game.setDifficulty('hard')">💀 Khó</button>
+        <button class="diff-btn" id="diff-nightmare" onclick="Game.setDifficulty('nightmare')">👹 Ác Mộng</button>
+        <button class="diff-btn" id="diff-hell" onclick="Game.setDifficulty('hell')">🔥 Siêu Khó</button>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="showScreen('screen-title')">← Quay Lại</button>
+  </div>
+</div>
+
+<!-- ═══════════════ LEADERBOARD ═══════════════ -->
+<div id="screen-leaderboard" class="screen">
+  <div class="lb-box">
+    <h2>🏆 Bảng Xếp Hạng</h2>
+    <div id="lb-list"></div>
+    <button class="btn-outline" onclick="showScreen('screen-title')">← Về Trang Chủ</button>
+  </div>
+</div>
+
+<!-- ═══════════════ NAME INPUT ═══════════════ -->
+<div id="screen-name" class="screen">
+  <div class="name-box">
+    <div class="bowl-icon animate-float">🍜</div>
+    <h2>Nhập Tên Của Bạn</h2>
+    <p>Bạn sẽ là chủ quán phở hôm nay!</p>
+    <input type="text" id="player-name-input" placeholder="Ví dụ: Anh Vũ" maxlength="20"/>
+    <button class="btn-primary" onclick="Game.startWithName()">Bắt Đầu →</button>
+  </div>
+</div>
+
+<!-- ═══════════════ SHIFT SELECTION ═══════════════ -->
+<div id="screen-shift" class="screen">
+  <div class="shift-box">
+    <div class="bowl-icon animate-float" style="font-size:3.5rem">🍜</div>
+    <h2>Chọn Ca Bán Hàng</h2>
+    <p class="shift-subtitle">Quán của bạn sẽ mở cửa vào khung giờ nào?</p>
+    <div class="shift-cards">
+      <div class="shift-card" id="shift-morning" onclick="Game.selectShift('morning')">
+        <div class="shift-card-bg morning-bg"></div>
+        <div class="shift-icon">☀️</div>
+        <h3>Ca Sáng</h3>
+        <div class="shift-time">06:00 – 14:00</div>
+        <p>Phở bán buổi sáng — khách quen ghé ăn trước khi đi làm. Đông khách hơn nhưng vòng xoay nhanh.</p>
+        <div class="shift-tag morning-tag">Buổi Sáng</div>
+      </div>
+      <div class="shift-card" id="shift-evening" onclick="Game.selectShift('evening')">
+        <div class="shift-card-bg evening-bg"></div>
+        <div class="shift-icon">🌙</div>
+        <h3>Ca Tối</h3>
+        <div class="shift-time">18:00 – 24:00</div>
+        <p>Phở bán buổi tối — khách thong thả hơn, dễ gặp khách VIP nhưng thị trường nhỏ hơn.</p>
+        <div class="shift-tag evening-tag">Buổi Tối</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN GAME SCREEN ═══════════════ -->
+<div id="screen-game" class="screen">
+  <!-- LIGHT OVERLAY (thay đổi theo ca) -->
+  <div id="shift-overlay" class="shift-overlay"></div>
+
+  <!-- NEWS BANNER -->
+  <div id="news-banner" style="display:none" class="news-banner">
+    <span class="news-icon">📰</span>
+    <div class="news-content">
+      <div id="news-title" class="news-title">Tin tức</div>
+      <div id="news-desc" class="news-desc"></div>
+    </div>
+    <button class="news-close" onclick="document.getElementById('news-banner').style.display='none'">✕</button>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-left">
+      <span id="hud-day">📅 Ngày 1</span>
+      <span id="hud-phase" class="hud-badge">🌅 Ban Ngày</span>
+      <span id="hud-diff" class="hud-badge diff-badge">⚔️ Thường</span>
+      <span id="shift-indicator" class="hud-badge morning-ind">☀️ Ca Sáng</span>
+      <span id="hud-weather" class="hud-badge" style="display:none">🌤️ Bình Thường</span>
+    </div>
+    <div class="hud-center">
+      <span id="hud-money" class="money-badge">💰 0 đ</span>
+      <span id="hud-rep" class="rep-badge">⭐⭐⭐ Uy Tín</span>
+    </div>
+    <div class="hud-right">
+      <span id="hud-score">🎯 0 điểm</span>
+      <span id="hud-dog">🐕 An toàn</span>
+      <button class="hud-btn" onclick="Game.openShop()">🏪 Shop</button>
+      <button class="hud-btn" onclick="Game.openJournal()">📓 Nhật Ký</button>
+      <button class="hud-btn" onclick="Game.openDex()">📕 Sổ Khách</button>
+      <button class="hud-btn" onclick="Game.openAchievements()">🏅 Thành Tích</button>
+      <button class="hud-btn hud-btn-expand" onclick="Game.openExpansion()" title="Mở Rộng Quán">🏗️ Mở Rộng</button>
+    </div>
+    <div id="floor-indicator" class="floor-indicator-hud"></div>
+    
+    <!-- APP GIAO HÀNG (DELIVERY) -->
+    <div id="delivery-hud" style="display:none; position:fixed; right:15px; top:110px; z-index:200; background:rgba(255,255,255,0.9); border:2px solid #ff9800; border-radius:12px; padding:10px; box-shadow:0 5px 15px rgba(255,152,0,0.4); backdrop-filter:blur(8px); width:280px; text-align:center;">
+      <div style="font-size:2rem; animation:shake 0.5s infinite">🛵</div>
+      <div style="font-weight:bold; color:#ff9800; font-size:1.1rem">Đơn GrabFood!</div>
+      <div id="del-order-text" style="color:var(--text); font-size:0.85rem; margin:6px 0;">3x Phở Tái</div>
+      <div style="width:100%; height:6px; background:#ffe0b2; border-radius:3px; margin-bottom:8px; overflow:hidden">
+        <div id="del-timer-bar" style="height:100%; width:100%; background:#ff9800; transition:width 0.2s linear;"></div>
+      </div>
+      <button style="background:#ff9800; color:#fff; border:none; padding:6px 12px; border-radius:15px; font-weight:bold; cursor:pointer;" onclick="Game.serveDelivery()">💵 Giao Đơn (Từ Tô Sẵn Sàng)</button>
+    </div>
+  </div>
+
+  <!-- GAME AREA -->
+  <div id="game-area">
+
+    <!-- CỘT TRÁI: BẾP NẤU -->
+    <div class="panel" id="panel-cook">
+      <h3>🍲 Bếp Nấu</h3>
+
+      <!-- NGUYÊN LIỆU -->
+      <div class="section-block">
+        <div class="ing-header-row" style="display:flex; justify-content:space-between; align-items:center;">
+          <p class="panel-label">Nguyên liệu:</p>
+          <div class="quality-toggle" style="display:flex; gap:4px;">
+            <button class="q-btn active" id="q-normal" style="padding:2px 4px; font-size:0.7rem;" onclick="Game.setIngQuality('normal')">🥩 Thường</button>
+            <button class="q-btn" id="q-premium" style="padding:2px 4px; font-size:0.7rem;" onclick="Game.setIngQuality('premium')">✨ Cao Cấp</button>
+          </div>
+        </div>
+        <div class="ingredient-list" id="ingredient-list">
+          <!-- Render by JS -->
+        </div>
+      </div>
+
+      <!-- QUẦY NƯỚC GIẢI KHÁT -->
+      <div class="section-block drinks-section" id="drinks-panel">
+        <p class="panel-label">🥤 Quầy Giải Khát:</p>
+        <div class="drink-list" id="drink-list" style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <!-- Render by JS -->
+        </div>
+      </div>
+
+      <!-- TỰ ĐỘNG NẤU -->
+      <div class="section-block auto-cook-section" id="auto-cook-panel">
+        <!-- Render by JS -->
+      </div>
+
+      <!-- NẤU THỦ CÔNG -->
+      <div class="section-block">
+        <div class="manual-cook-header">
+          <p class="panel-label">🍳 Nấu Thủ Công:</p>
+          <span class="manual-cook-badge">Bấm để nấu ngay</span>
+        </div>
+        <div id="recipe-list"><!-- Render by JS --></div>
+      </div>
+
+      <!-- NỒI NẤU -->
+      <div class="section-block pot-section">
+        <div id="pots-area"><!-- Render by JS --></div>
+      </div>
+
+      <!-- TÔ SẴN SÀNG -->
+      <div class="section-block">
+        <p class="panel-label">Tô đã sẵn sàng (<span id="bowl-count">0</span>):</p>
+        <div id="ready-bowls"></div>
+      </div>
+    </div>
+
+    <!-- CỘT GIỮA: QUÁN -->
+    <div class="panel" id="panel-restaurant">
+      <h3>🏠 Quán Phở Anh Vũ
+        <span id="rep-stars" class="rep-stars-inline">⭐⭐⭐</span>
+      </h3>
+
+      <!-- NPC ĐẶC BIỆT -->
+      <div id="npc-banner" style="display:none" class="npc-banner">
+        <span id="npc-icon">👴</span>
+        <span id="npc-text">Ông lão bí ẩn đứng trước cửa quán...</span>
+        <button class="btn-sm" id="npc-action-btn" onclick="Game.interactNPC()">Nói Chuyện</button>
+      </div>
+
+      <!-- BÀN KHÁCH -->
+      <div id="restaurant-scene">
+        <div id="tables-area"></div>
+      </div>
+
+      <!-- NHÂN VIÊN -->
+      <div id="staff-area" style="display:none">
+        <p class="panel-label">Nhân viên:</p>
+        <div id="staff-list"></div>
+      </div>
+
+      <!-- LOG THÔNG BÁO -->
+      <div id="event-log">
+        <p class="panel-label">📢 Thông báo:</p>
+        <div id="log-messages"></div>
+      </div>
+    </div>
+
+    <!-- CỘT PHẢI: THÔNG TIN -->
+    <div class="panel" id="panel-info">
+      <h3>📊 Thông Tin</h3>
+
+      <!-- COMBO DISPLAY -->
+      <div id="combo-display" class="combo-display" style="display:none"></div>
+
+      <!-- DAILY CHALLENGE -->
+      <div class="info-section">
+        <div id="challenge-panel" class="challenge-panel"></div>
+      </div>
+
+      <!-- CU VÀNG -->
+      <div class="info-section">
+        <p class="panel-label">🐕 Cu Vàng:</p>
+        <div class="dog-panel">
+          <div id="dog-sprite" class="dog-sprite">🐕</div>
+          <div class="dog-status">
+            <div>Trạng thái: <span id="dog-mood">😊 Vui vẻ</span></div>
+            <div class="bar-row">Đói:
+              <div class="mini-bar-wrap"><div id="dog-hunger-bar" class="mini-bar hunger" style="width:30%"></div></div>
+            </div>
+            <div class="bar-row">An toàn:
+              <div class="mini-bar-wrap"><div id="dog-safety-bar" class="mini-bar safety" style="width:100%"></div></div>
+            </div>
+          </div>
+          <button class="btn-sm" onclick="Game.feedDog()">🦴 Cho ăn (5k đ)</button>
+        </div>
+      </div>
+
+      <!-- ĐỒNG HỒ -->
+      <div class="info-section">
+        <p class="panel-label">⏰ Thời Gian:</p>
+        <div class="clock-wrap">
+          <div id="time-display" class="clock-text">06:00</div>
+          <div class="progress-bar-wrap"><div id="day-progress" class="progress-bar day-bar"></div></div>
+        </div>
+      </div>
+
+      <!-- THỐNG KÊ -->
+      <div class="info-section">
+        <p class="panel-label">📋 Hôm Nay:</p>
+        <div class="stats-grid">
+          <div class="stat-item"><div class="stat-val" id="stat-served">0</div><div class="stat-lbl">Đã phục vụ</div></div>
+          <div class="stat-item"><div class="stat-val" id="stat-earned">0đ</div><div class="stat-lbl">Kiếm được</div></div>
+          <div class="stat-item"><div class="stat-val" id="stat-lost">0</div><div class="stat-lbl">Khách bỏ về</div></div>
+          <div class="stat-item"><div class="stat-val" id="stat-vip">0</div><div class="stat-lbl">Khách VIP</div></div>
+        </div>
+      </div>
+
+      <!-- NÚT CHỨC NĂNG -->
+      <div class="info-section">
+        <button class="btn-danger full-width" id="btn-end-day" onclick="Game.endDay()">🌙 Kết Thúc Ngày</button>
+        <div class="action-btn-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px;">
+          <button class="btn-outline" onclick="Game.openExpansion()">🏗️ Mở Rộng</button>
+          <button class="btn-outline" onclick="Game.openSkillTree()">⭐ Kỹ Năng</button>
+          <button class="btn-outline" onclick="Game.openLottery()">🎰 Xổ Số</button>
+          <button class="btn-outline" onclick="Game.openLoan()">🏦 Vay Vốn</button>
+          <button class="btn-outline" style="grid-column:1/-1" onclick="Game.triggerHealthInspector()">👮 Thanh Tra</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /game-area -->
+</div>
+
+<!-- ═══════════════ EXPANSION MODAL ═══════════════ -->
+<div id="modal-expansion" class="modal" style="display:none">
+  <div class="modal-box expansion-box">
+    <div class="modal-header">
+      <h2>🏢 Mở Rộng Quán Phở</h2>
+      <button class="modal-close" onclick="closeModal('modal-expansion')">✕</button>
+    </div>
+    <div id="expansion-modal-content">
+      <!-- Render by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SHOP MODAL ═══════════════ -->
+<div id="modal-shop" class="modal" style="display:none">
+  <div class="modal-box shop-box">
+    <div class="modal-header">
+      <h2>🏪 Cửa Hàng Nâng Cấp</h2>
+      <span id="shop-money" class="money-badge">💰 0 đ</span>
+      <button class="modal-close" onclick="closeModal('modal-shop')">✕</button>
+    </div>
+    <div class="shop-tabs">
+      <button class="shop-tab active" onclick="Game.showShopTab('upgrade')">🔧 Nâng Cấp</button>
+      <button class="shop-tab" onclick="Game.showShopTab('recipe')">📜 Công Thức</button>
+      <button class="shop-tab" onclick="Game.showShopTab('staff')">👨‍🍳 Nhân Viên</button>
+    </div>
+    <div id="shop-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ JOURNAL MODAL ═══════════════ -->
+<div id="modal-journal" class="modal" style="display:none">
+  <div class="modal-box journal-box">
+    <div class="modal-header">
+      <h2>📓 Nhật Ký Bí Ẩn</h2>
+      <button class="modal-close" onclick="closeModal('modal-journal')">✕</button>
+    </div>
+    <div id="journal-progress-bar-wrap" class="journal-prog-wrap">
+      <span>Bí mật đã khám phá: <b id="journal-pct">0%</b></span>
+      <div class="progress-bar-wrap"><div id="journal-prog" class="progress-bar story-bar"></div></div>
+    </div>
+    <div id="journal-entries"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ ACHIEVEMENTS MODAL ═══════════════ -->
+<div id="modal-achievements" class="modal" style="display:none">
+  <div class="modal-box ach-box">
+    <div class="modal-header">
+      <h2>🏅 Thành Tích</h2>
+      <button class="modal-close" onclick="closeModal('modal-achievements')">✕</button>
+    </div>
+    <div id="achievements-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ SKILL TREE MODAL ═══════════════ -->
+<div id="modal-skills" class="modal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>⭐ Cây Kỹ Năng</h2>
+      <span id="skill-points-display" class="money-badge">⭐ 0 điểm kỹ năng</span>
+      <button class="modal-close" onclick="closeModal('modal-skills')">✕</button>
+    </div>
+    <div id="skills-grid" class="skills-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ LOTTERY MODAL ═══════════════ -->
+<div id="modal-lottery" class="modal" style="display:none">
+  <div class="modal-box" style="max-width:380px;text-align:center">
+    <div class="modal-header">
+      <h2>🎰 Xổ Số May Mắn</h2>
+      <button class="modal-close" onclick="closeModal('modal-lottery')">✕</button>
+    </div>
+    <p style="color:var(--dim);font-size:.85rem">Chi phí: 10.000đ/vé. Mỗi ngày 1 lần.</p>
+    <div id="lottery-result" class="lottery-result">🎰</div>
+    <div id="lottery-msg" style="margin:.5rem 0;color:var(--dim);font-size:.85rem"></div>
+    <button id="lottery-btn" class="btn-primary" onclick="Game.rollLottery()">🎲 Mua Vé & Quay</button>
+  </div>
+</div>
+
+<!-- ═══════════════ LOAN MODAL ═══════════════ -->
+<div id="modal-loan" class="modal" style="display:none">
+  <div class="modal-box" style="max-width:380px">
+    <div class="modal-header">
+      <h2>🏦 Vay Vốn Ngân Hàng</h2>
+      <button class="modal-close" onclick="closeModal('modal-loan')">✕</button>
+    </div>
+    <p id="loan-current" style="text-align:center;padding:.5rem;color:#ffd60a">Chưa có khoản vay</p>
+    <div style="display:flex;flex-direction:column;gap:8px;padding:.5rem">
+      <button class="btn-primary" onclick="Game.takeLoan(500000)">💸 Vay 500.000đ (lãi 15%)</button>
+      <button class="btn-primary" onclick="Game.takeLoan(1000000)">💸 Vay 1.000.000đ (lãi 15%)</button>
+      <button class="btn-primary" onclick="Game.takeLoan(3000000)">💸 Vay 3.000.000đ (lãi 15%)</button>
+      <button class="btn-outline" onclick="Game.repayLoan()">✅ Trả Hết Nợ</button>
+    </div>
+    <button class="btn-outline" style="width:100%;margin-top:8px" onclick="closeModal('modal-loan')">Đóng</button>
+  </div>
+</div>
+
+<!-- ═══════════════ INSPECTOR MODAL ═══════════════ -->
+<div id="modal-inspector" class="modal" style="display:none">
+  <div class="modal-box" style="max-width:360px;text-align:center">
+    <div class="modal-header">
+      <h2>👮 Thanh Tra Vệ Sinh</h2>
+      <button class="modal-close" onclick="closeModal('modal-inspector')">✕</button>
+    </div>
+    <div style="font-size:3rem;margin:1rem">🔍</div>
+    <div id="inspector-result" style="padding:1rem;font-size:1rem;border-radius:8px;margin:.5rem"></div>
+    <button class="btn-primary" onclick="closeModal('modal-inspector')">OK</button>
+  </div>
+</div>
+
+<!-- ═══════════════ ALBUM MODAL ═══════════════ -->
+<div id="modal-album" class="modal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>📷 Album Kỷ Niệm</h2>
+      <button class="modal-close" onclick="closeModal('modal-album')">✕</button>
+    </div>
+    <div id="album-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:.5rem"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ BOSS QUIZ MODAL ═══════════════ -->
+<div id="modal-boss-quiz" class="modal" style="display:none">
+  <div class="modal-box" style="max-width:480px">
+    <div class="modal-header">
+      <h2 id="boss-quiz-title">⚡ Thử Thách Tri Thức</h2>
+      <button class="modal-close" onclick="closeModal('modal-boss-quiz')">✕</button>
+    </div>
+    <p id="boss-quiz-intro" style="text-align:center;color:var(--dim);padding:.5rem"></p>
+    <div style="text-align:center">
+      <div style="font-size:2rem;margin:.5rem" id="boss-question-icon">❓</div>
+      <div id="boss-question-num" style="color:var(--dim);font-size:.8rem">Câu 1/3</div>
+      <div id="boss-question-text" style="font-size:1rem;padding:.75rem;font-weight:600"></div>
+      <div id="boss-answers" style="display:flex;flex-direction:column;gap:8px;padding:0 1rem 1rem"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ NIGHT SCREEN ═══════════════ -->
+<div id="screen-night" class="screen">
+  <canvas id="night-rain"></canvas>
+  <div id="night-content">
+    <div id="night-header">
+      <h2 id="night-title">🌙 Đêm Khuya...</h2>
+      <p id="night-subtitle">Quán đã đóng cửa. Nhưng tiếng động vẫn còn vọng lại...</p>
+    </div>
+    <div id="night-scene">
+      <div id="night-visual">🌑</div>
+      <div id="night-story" class="story-text"></div>
+    </div>
+    <div id="night-clue" class="clue-box" style="display:none">
+      <span>🔍 Manh mối mới: </span><span id="clue-text"></span>
+    </div>
+    <div id="night-choices"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ DAY SUMMARY ═══════════════ -->
+<div id="screen-summary" class="screen">
+  <div class="summary-box">
+    <h2>📋 Tổng Kết Ngày <span id="summary-day">1</span></h2>
+    <div class="summary-grid">
+      <div class="summary-item"><span class="sum-label">Khách phục vụ</span><span class="sum-value" id="sum-served">0</span></div>
+      <div class="summary-item"><span class="sum-label">Tiền kiếm được</span><span class="sum-value" id="sum-money">0đ</span></div>
+      <div class="summary-item"><span class="sum-label">Uy tín</span><span class="sum-value" id="sum-rep">⭐⭐⭐</span></div>
+      <div class="summary-item"><span class="sum-label">Tổng điểm</span><span class="sum-value" id="sum-score">0</span></div>
+    </div>
+    <div id="sum-badges" class="sum-badges"></div>
+    <div id="sum-message" class="sum-message"></div>
+    <button class="btn-primary" onclick="Game.nextDay()">☀️ Ngày Tiếp Theo →</button>
+    <button class="btn-outline" onclick="Game.openShop()">🏪 Vào Shop</button>
+  </div>
+</div>
+
+<!-- ═══════════════ GAME OVER ═══════════════ -->
+<div id="screen-gameover" class="screen">
+  <div class="gameover-box">
+    <div class="go-icon">💀</div>
+    <h2>Trò Chơi Kết Thúc</h2>
+    <p id="go-reason">Quán phở đã đóng cửa mãi mãi...</p>
+    <div class="go-stats">
+      <div>Số ngày: <b id="go-days">0</b></div>
+      <div>Điểm số: <b id="go-score">0</b></div>
+      <div>Khách: <b id="go-served">0</b></div>
+    </div>
+    <div id="go-achievements" class="go-ach"></div>
+    <button class="btn-primary" onclick="Game.newGame()">🔄 Chơi Lại</button>
+    <button class="btn-outline" onclick="showScreen('screen-title')">🏠 Trang Chủ</button>
+  </div>
+</div>
+
+<!-- ═══════════════ POST-GAME SCREEN (sau phá đảo 7 ngày) ═══════════════ -->
+<div id="screen-postgame" class="screen">
+  <div id="postgame-fireworks" class="fireworks" style="pointer-events:none"></div>
+  <div class="postgame-box">
+    <div class="postgame-trophy">🏆</div>
+    <h2 class="postgame-title">✨ Chúc Mừng <span id="postgame-name">Anh Vũ</span> đã Phá Đảo! ✨</h2>
+    <p id="postgame-ending-label" class="postgame-ending-badge">✨ Kết Thúc Tốt Đẹp</p>
+    <p id="postgame-ending-story" class="postgame-story"></p>
+    <div class="postgame-stats">
+      <div class="pg-stat"><span class="pg-stat-icon">🎯</span><span class="pg-stat-val" id="postgame-score">0</span><span class="pg-stat-lbl">Điểm số</span></div>
+      <div class="pg-stat"><span class="pg-stat-icon">💰</span><span class="pg-stat-val" id="postgame-money">0đ</span><span class="pg-stat-lbl">Tiền</span></div>
+      <div class="pg-stat"><span class="pg-stat-icon">🧁</span><span class="pg-stat-val" id="postgame-served">0</span><span class="pg-stat-lbl">Khách</span></div>
+      <div class="pg-stat"><span class="pg-stat-icon">📖</span><span class="pg-stat-val" id="postgame-pct">0%</span><span class="pg-stat-lbl">Bí ẩn</span></div>
+    </div>
+    <div id="postgame-achievements" class="postgame-ach"></div>
+
+    <h3 class="postgame-choose-title">🏖️ Chọn Chế Độ Tiếp Theo</h3>
+    <div class="postgame-modes">
+
+      <!-- CHẾ ĐỘ 1: VÔ TẬN -->
+      <div class="mode-card mode-endless" onclick="Game.startEndlessMode()" role="button" tabindex="0">
+        <div class="mode-card-glow"></div>
+        <div class="mode-card-icon">♾️</div>
+        <div class="mode-card-content">
+          <h4>Vô Tận — Endless Mode</h4>
+          <p>Tiếp tục từ Ngày 8 với toàn bộ tiền, nhân viên và kỹ năng! Ngày càng tăng, khách càng khó hơn. Xem bạn tồn tại được bao nhiêu ngày!</p>
+          <div class="mode-tags">
+            <span class="mode-tag tag-fire">🔥 Khó Dần</span>
+            <span class="mode-tag tag-gold">💡 +3 Điểm Kỹ Năng</span>
+            <span class="mode-tag tag-inf">♾️ Vô Hạn</span>
+          </div>
+        </div>
+        <div class="mode-card-arrow">→</div>
+      </div>
+
+      <!-- CHẾ ĐỘ 2: CỐT TRUYỆN MỞ RỘNG -->
+      <div class="mode-card mode-story" onclick="Game.startExtendedStory()" role="button" tabindex="0">
+        <div class="mode-card-glow"></div>
+        <div class="mode-card-icon">📖</div>
+        <div class="mode-card-content">
+          <h4>Cốt Truyện Mở Rộng — Phần 2</h4>
+          <p>Khám phá thêm 7 ngày bí ẩn mới! Câu chuyện tiếp tục với những đêm kinh hoàng và sự thật đau lòng hơn. +100.000đ và +5 điểm kỹ năng để khởi đầu Phần 2!</p>
+          <div class="mode-tags">
+            <span class="mode-tag tag-purple">🌙 Bí Ẩn Sâu</span>
+            <span class="mode-tag tag-gold">+100.000đ &amp; +5 SP</span>
+            <span class="mode-tag tag-story">📚 7 Đêm Mới</span>
+          </div>
+        </div>
+        <div class="mode-card-arrow">→</div>
+      </div>
+
+      <!-- CHẾ ĐỘ 3: MÀN MỚI -->
+      <div class="mode-card mode-newgame" onclick="Game.newGame()" role="button" tabindex="0">
+        <div class="mode-card-glow"></div>
+        <div class="mode-card-icon">🌟</div>
+        <div class="mode-card-content">
+          <h4>Màn Mới — Bắt Đầu Lại</h4>
+          <p>Chọn nhân vật mới, độ khó mới và thử thách bản thân! Các thành tích và thứ hạng được giữ trong bảng xếp hạng.</p>
+          <div class="mode-tags">
+            <span class="mode-tag tag-green">💫 Mức Độ Mới</span>
+            <span class="mode-tag tag-blue">🏆 Giữ Thành Tích</span>
+          </div>
+        </div>
+        <div class="mode-card-arrow">→</div>
+      </div>
+
+    </div><!-- /postgame-modes -->
+    <div style="display:flex;gap:.75rem;justify-content:center;margin-top:1.2rem">
+      <button class="btn-outline" onclick="showScreen('screen-title')">🏠 Trang Chủ</button>
+      <button class="btn-outline" onclick="showScreen('screen-leaderboard')">🏆 Bảng Xếp Hạng</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ WIN SCREEN (Grand Finale) ═══════════════ -->
+<div id="screen-win" class="screen">
+  <div id="win-fireworks" class="fireworks"></div>
+  <div class="win-box">
+    <div class="bowl-icon animate-float large">🍜</div>
+    <h2>🎉 Chúc Mừng <span id="win-name">Anh Vũ</span>!</h2>
+    <p id="win-ending-label" class="win-ending-badge">✨ Kết Thúc Tốt Đẹp</p>
+    <p id="win-ending-story" class="win-story"></p>
+    <div class="win-stats">
+      <div>Tổng điểm: <b id="win-score">0</b></div>
+      <div>Tổng tiền: <b id="win-money">0đ</b></div>
+      <div>Khách phục vụ: <b id="win-served">0</b></div>
+      <div>Bí mật khám phá: <b id="win-pct">0%</b></div>
+    </div>
+    <div id="win-achievements" class="win-ach"></div>
+    <button class="btn-primary" onclick="Game.newGame()">🔄 Chơi Lại</button>
+    <button class="btn-outline" onclick="showScreen('screen-title')">🏠 Trang Chủ</button>
+  </div>
+</div>
+
+<!-- ═══════════════ RIVAL MODAL (ĐỐI THỦ CẠNH TRANH) ═══════════════ -->
+<div id="modal-rival" class="modal" style="display:none; z-index:9000;">
+  <div class="modal-box" style="max-width:400px;text-align:center">
+    <div class="modal-header">
+      <h2>⚔️ Phở Cơ Liễu (Đối thủ)</h2>
+      <button class="modal-close" onclick="closeModal('modal-rival')">✕</button>
+    </div>
+    <div style="font-size:3rem;margin:1rem">🦹</div>
+    <p style="color:var(--text);font-size:.9rem;margin-bottom:1rem;" id="rival-msg">Quán đối diện đang tung khuyến mãi giảm giá 50%!</p>
+    <button class="btn-primary full-width" onclick="Game.counterRival()">📢 Chạy Ads Trả Đũa (-15.000đ)</button>
+    <button class="btn-outline full-width" style="margin-top:6px" onclick="closeModal('modal-rival')">Bỏ Qua</button>
+  </div>
+</div>
+
+<!-- ═══════════════ CUSTOMER DEX (SỔ TAY KHÁCH) ═══════════════ -->
+<div id="modal-dex" class="modal" style="display:none">
+  <div class="modal-box" style="max-width:600px">
+    <div class="modal-header">
+      <h2>📕 Sổ Tay Bách Khoa Khách VIP</h2>
+      <span id="dex-progress" class="money-badge">0/0</span>
+      <button class="modal-close" onclick="closeModal('modal-dex')">✕</button>
+    </div>
+    <p style="font-size:0.8rem;color:var(--dim)">Phục vụ thành công những vị khách giới tinh hoa để lưu họ vào bộ sưu tập!</p>
+    <div id="dex-grid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(130px, 1fr));gap:6px;margin-top:10px;max-height:60vh;overflow-y:auto;padding:5px;">
+      <!-- Render by JS -->
+    </div>
+    <div id="dex-reward-btn-container" style="display:none;margin-top:1rem;">
+      <button class="btn-primary full-width" onclick="Game.claimDexReward()">🎁 Nhận Thưởng Siêu Đầu Bếp!</button>
+    </div>
+  </div>
+</div>
+
+<script src="game-data.js?v=4"></script>
+<script src="game.js?v=4"></script>
+</body>
+</html>
